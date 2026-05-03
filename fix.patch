@@ -1,0 +1,46 @@
+--- script.js
++++ script.js
+@@ -113,11 +113,11 @@
+         messageDiv.innerHTML = `
+             <div class="avatar"><img src="https://upload.wikimedia.org/wikipedia/commons/0/04/ChatGPT_logo.svg" alt="ChatGPT"></div>
+             <div class="message-wrapper" style="width: 100%; max-width: 800px;">
+-                <div class="thinking-box" id="thinking-box" style="display: none;">
++                <div class="thinking-box" style="display: none;">
+                     <div class="thinking-header" onclick="this.nextElementSibling.classList.toggle('open'); this.classList.toggle('open');">
+                         <i class="fa-solid fa-chevron-right"></i> Thinking...
+                     </div>
+-                    <div class="thinking-content" id="thinking-content"></div>
++                    <div class="thinking-content"></div>
+                 </div>
+-                <div class="message-content" id="assistant-content"></div>
++                <div class="message-content assistant-content"></div>
+             </div>
+         `;
+@@ -125,9 +125,9 @@
+         scrollToBottom();
+
+-        const thinkingBox = messageDiv.querySelector('#thinking-box');
+-        const thinkingContent = messageDiv.querySelector('#thinking-content');
+-        const assistantContent = messageDiv.querySelector('#assistant-content');
++        const thinkingBox = messageDiv.querySelector('.thinking-box');
++        const thinkingContent = messageDiv.querySelector('.thinking-content');
++        const assistantContent = messageDiv.querySelector('.assistant-content');
+
+         let fullContent = "";
+         let fullReasoning = "";
+@@ -165,11 +165,13 @@
+             const reader = response.body.getReader();
+             const decoder = new TextDecoder("utf-8");
++            let buffer = "";
+
+             while (true) {
+                 const { done, value } = await reader.read();
+                 if (done) break;
+
+-                const chunk = decoder.decode(value, { stream: true });
+-                const lines = chunk.split('\n');
++                buffer += decoder.decode(value, { stream: true });
++                const lines = buffer.split('\n');
++                buffer = lines.pop(); // Keep the last incomplete line in the buffer
+
+                 for (const line of lines) {
